@@ -34,7 +34,7 @@ get_stats <- function(x = NULL,
   # parse intervals from file names
   intervals <- names(kostra_dwd_2010r) |>
     stringr::str_sub(start = 2, end = 5) |>
-    as.numeric()
+    as.integer()
 
   # read sf object to extract column names and for index identification
   shp <- kostra_dwd_2010r[[1]]
