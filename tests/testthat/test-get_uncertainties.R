@@ -1,50 +1,54 @@
-test_that("Output class is as expected.", {
+test_that("Sample INDEX_RC leads to expected structure (UC) and attributes.", {
 
-  uncert <- get_uncertainties("49011")
+  x <- get_uncertainties("49011")
 
-  expect_s3_class(uncert, c("tbl_df", "tbl", "data.frame"))
-})
+  # class
+  expect_s3_class(x, c("tbl_df", "tbl", "data.frame"))
 
-test_that("Column names are as expected", {
+  # dimensions
+  expect_equal(dim(x), c(18, 10))
 
-  cnames <- c("D_MIN",
-              "UC_001A", "UC_002A", "UC_003A", "UC_005A", "UC_010A",
-              "UC_020A", "UC_030A", "UC_050A", "UC_100A")
+  # colnames
+  expect_named(x, c("D_MIN",
+                    "UC_001A", "UC_002A", "UC_003A", "UC_005A", "UC_010A",
+                    "UC_020A", "UC_030A", "UC_050A", "UC_100A"))
 
-  uncert <- get_uncertainties("49011")
+  # duration levels
+  expect_equal(x[["D_MIN"]], c(5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360,
+                               540, 720, 1080, 1440, 2880, 4320))
 
-  expect_equal(colnames(uncert), cnames)
-})
+  # data types
+  expect_type(x[["D_MIN"]], "integer")
 
-test_that("All duration levels are included.", {
+  expect_true(all(sapply(x[, 2:10], typeof) == "double"))
 
-  durations <- c(5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 540, 720,
-                 1080, 1440, 2880, 4320)
+  # attributes
+  expect_equal(attr(x, "id"), "49011")
 
-  uncert <- get_uncertainties("49011")
+  expect_equal(attr(x, "name"), NA)
 
-  expect_equal(uncert[["D_MIN"]], durations)
-})
+  expect_equal(attr(x, "period"), structure(c(-599619600, 1293750000),
+                                            class = c("POSIXct", "POSIXt"),
+                                            tzone = "Etc/GMT-1"))
 
-test_that("All return periods are appended as attributes.", {
+  expect_equal(attr(x, "returnperiods_a"), c(1, 2, 3, 5, 10, 20, 30, 50, 100))
 
-  rperiods <- c(1, 2, 3, 5, 10, 20, 30, 50, 100)
+  expect_equal(attr(x, "durations_min"), c(5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 540, 720,
+                                           1080, 1440, 2880, 4320))
 
-  uncert <- get_uncertainties("49011")
+  expect_equal(attr(x, "type"), "UC")
 
-  expect_equal(attr(uncert, "returnperiods_a"), rperiods)
-})
+  expect_equal(attr(x, "source"), "KOSTRA-DWD-2010R")
 
-test_that("Type is as expected.", {
+  # checksums
+  expect_equal(x[, 2] |> sum(), 180)
 
-  uncert <- get_uncertainties("49011")
+  expect_equal(x[, 10] |> sum(), 360)
 
-  expect_equal(attr(uncert, "type"), "UC")
-})
+  expect_equal(x[1, 2:10] |> sum(), 120)
 
-test_that("Function output and reference object are equal.", {
+  expect_equal(x[18, 2:10] |> sum(), 120)
 
-  uncert <- get_uncertainties("49011")
-
-  expect_equal(uncert, uncert_ref)
+  # function output and reference object are equal
+  expect_equal(x, uncert_ref)
 })

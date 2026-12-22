@@ -1,66 +1,106 @@
-test_that("Output class is as expected.", {
+test_that("Sample INDEX_RC leads to expected structure (HN) and attributes.", {
 
-  kostra_hn <- get_stats("49011")
+  x <- get_stats("49011")
 
-  expect_s3_class(kostra_hn, c("tbl_df", "tbl", "data.frame"))
+  # class
+  expect_s3_class(x, c("tbl_df", "tbl", "data.frame"))
+
+  # dimensions
+  expect_equal(dim(x), c(18, 10))
+
+  # colnames
+  expect_named(x, c("D_MIN",
+                    "HN_001A", "HN_002A", "HN_003A", "HN_005A", "HN_010A",
+                    "HN_020A", "HN_030A", "HN_050A", "HN_100A"))
+
+  # duration levels
+  expect_equal(x[["D_MIN"]], c(5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360,
+                               540, 720, 1080, 1440, 2880, 4320))
+
+  # data types
+  expect_type(x[["D_MIN"]], "integer")
+
+  expect_true(all(sapply(x[, 2:10], typeof) == "double"))
+
+  # attributes
+  expect_equal(attr(x, "id"), "49011")
+
+  expect_equal(attr(x, "name"), NA)
+
+  expect_equal(attr(x, "period"), structure(c(-599619600, 1293750000),
+                                            class = c("POSIXct", "POSIXt"),
+                                            tzone = "Etc/GMT-1"))
+
+  expect_equal(attr(x, "returnperiods_a"), c(1, 2, 3, 5, 10, 20, 30, 50, 100))
+
+  expect_equal(attr(x, "durations_min"), c(5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 540, 720,
+                                           1080, 1440, 2880, 4320))
+
+  expect_equal(attr(x, "type"), "HN")
+
+  expect_equal(attr(x, "source"), "KOSTRA-DWD-2010R")
+
+  # checksums
+  expect_equal(x[, 2] |> sum(), 406.1)
+
+  expect_equal(x[, 10] |> sum(), 1034.3)
+
+  expect_equal(x[1, 2:10] |> sum(), 89.8)
+
+  expect_equal(x[18, 2:10] |> sum(), 709.3)
+
+  # function output and reference object are equal
+  expect_equal(x, kostra_ref)
 })
 
-test_that("Column names are as expected.", {
+test_that("Sample INDEX_RC leads to expected structure (RN) and attributes.", {
 
-  cnames <- c("D_MIN",
-              "HN_001A", "HN_002A", "HN_003A", "HN_005A", "HN_010A",
-              "HN_020A", "HN_030A", "HN_050A", "HN_100A")
+  x <- get_stats("49011", as_depth = FALSE)
 
-  kostra_hn <- get_stats("49011")
+  # class
+  expect_s3_class(x, c("tbl_df", "tbl", "data.frame"))
 
-  expect_equal(colnames(kostra_hn), cnames)
+  # dimensions
+  expect_equal(dim(x), c(18, 10))
 
+  # colnames
+  expect_named(x, c("D_MIN",
+                    "RN_001A", "RN_002A", "RN_003A", "RN_005A", "RN_010A",
+                    "RN_020A", "RN_030A", "RN_050A", "RN_100A"))
 
+  # duration levels
+  expect_equal(x[["D_MIN"]], c(5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360,
+                               540, 720, 1080, 1440, 2880, 4320))
 
-  cnames <- c("D_MIN",
-              "RN_001A", "RN_002A", "RN_003A", "RN_005A", "RN_010A",
-              "RN_020A", "RN_030A", "RN_050A", "RN_100A")
+  # data types
+  expect_type(x[["D_MIN"]], "integer")
 
-  kostra_rn <- get_stats("49011", as_depth = FALSE)
+  expect_true(all(sapply(x[, 2:10], typeof) == "double"))
 
-  expect_equal(colnames(kostra_rn), cnames)
-})
+  # attributes
+  expect_equal(attr(x, "id"), "49011")
 
-test_that("All duration levels are included.", {
+  expect_equal(attr(x, "name"), NA)
 
-  durations <- c(5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 540, 720,
-                 1080, 1440, 2880, 4320)
+  expect_equal(attr(x, "period"), structure(c(-599619600, 1293750000),
+                                            class = c("POSIXct", "POSIXt"),
+                                            tzone = "Etc/GMT-1"))
 
-  kostra_hn <- get_stats("49011")
+  expect_equal(attr(x, "returnperiods_a"), c(1, 2, 3, 5, 10, 20, 30, 50, 100))
 
-  expect_equal(kostra_hn[["D_MIN"]], durations)
-})
+  expect_equal(attr(x, "durations_min"), c(5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 540, 720,
+                                           1080, 1440, 2880, 4320))
 
-test_that("All return periods are appended as attributes.", {
+  expect_equal(attr(x, "type"), "RN")
 
-  rperiods <- c(1, 2, 3, 5, 10, 20, 30, 50, 100)
+  expect_equal(attr(x, "source"), "KOSTRA-DWD-2010R")
 
-  kostra_hn <- get_stats("49011")
+  # checksums
+  expect_equal(x[, 2] |> sum(), 406.1)
 
-  expect_equal(attr(kostra_hn, "returnperiods_a"), rperiods)
-})
+  expect_equal(x[, 10] |> sum(), 2288.9)
 
-test_that("Types are as expected.", {
+  expect_equal(x[1, 2:10] |> sum(), 2589.2)
 
-  kostra_hn <- get_stats("49011")
-
-  expect_equal(attr(kostra_hn, "type"), "HN")
-
-
-
-  kostra_rn <- get_stats("49011", as_depth = FALSE)
-
-  expect_equal(attr(kostra_rn, "type"), "RN")
-})
-
-test_that("Function output and reference object are equal.", {
-
-  kostra_hn <- get_stats("49011")
-
-  expect_equal(kostra_hn, kostra_ref)
+  expect_equal(x[18, 2:10] |> sum(), 131.6)
 })
