@@ -86,10 +86,10 @@ test_that("Sample INDEX_RC leads to expected structure (RN) and attributes.", {
                                             class = c("POSIXct", "POSIXt"),
                                             tzone = "Etc/GMT-1"))
 
-  expect_equal(attr(x, "returnperiods_a"), c(1, 2, 3, 5, 10, 20, 30, 50, 100))
+  expect_identical(attr(x, "returnperiods_a"), c(1, 2, 3, 5, 10, 20, 30, 50, 100) |> as.integer())
 
-  expect_equal(attr(x, "durations_min"), c(5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 540, 720,
-                                           1080, 1440, 2880, 4320))
+  expect_identical(attr(x, "durations_min"), c(5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 540, 720,
+                                               1080, 1440, 2880, 4320) |> as.integer())
 
   expect_equal(attr(x, "type"), "RN")
 

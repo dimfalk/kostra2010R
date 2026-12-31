@@ -1,7 +1,7 @@
 Package: kostra2010R
 Title: R Interface for KOSTRA-DWD-2010R Dataset
-Version: 0.13.18
-Date: 2026-12-22
+Version: 0.13.19
+Date: 2026-12-31
 Authors@R: 
     person("Dimitri", "Falk", role = c("aut", "cre"), email = "falk.dimitri@eglv.de")
 Description: Extract cell-specific precipitation statistics from KOSTRA-DWD-2010R.

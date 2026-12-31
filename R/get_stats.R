@@ -43,9 +43,9 @@ get_stats <- function(x = NULL,
   cnames <- colnames(shp)[colnames(shp) |> stringr::str_detect("HN_*")]
 
   # get return periods from column names as numerical meta data
-  rperiod <- cnames |>
+  tn <- cnames |>
     stringr::str_sub(start = 4, end = 6) |>
-    as.numeric()
+    as.integer()
 
   # determine index based on user input
   ind <- which(shp[["INDEX_RC"]] == x)
@@ -90,7 +90,7 @@ get_stats <- function(x = NULL,
   attr(res, "period") <- c("01.01.1951", "31.12.2010") |>
     strptime("%d.%m.%Y", tz = "Etc/GMT-1") |>
     as.POSIXct()
-  attr(res, "returnperiods_a") <- rperiod
+  attr(res, "returnperiods_a") <- tn
   attr(res, "durations_min") <- intervals
   attr(res, "type") <- "HN"
   attr(res, "source") <- "KOSTRA-DWD-2010R"
